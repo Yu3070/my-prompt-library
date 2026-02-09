@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Prompt Library</title>
+<style>
+  :root {
+    --bg-primary: #f0f2f5;
+    --bg-card: #ffffff;
+    --bg-input: #f8f9fa;
+    --text-primary: #1a1a2e;
+    --text-secondary: #555;
+    --text-muted: #888;
+    --border: #e0e0e0;
+    --accent: #6c63ff;
+    --accent-hover: #5a52d5;
+    --danger: #e74c3c;
+    --danger-hover: #c0392b;
+    --success: #27ae60;
+    --shadow: 0 2px 16px rgba(0,0,0,0.08);
+    --shadow-hover: 0 4px 24px rgba(0,0,0,0.13);
+    --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --radius: 12px;
+    --transition: 0.25s ease;
+  }
+
+  [data-theme="dark"] {
+    --bg-primary: #0f0f1a;
+    --bg-card: #1a1a2e;
+    --bg-input: #16213e;
+    --text-primary: #e0e0e0;
+    --text-secondary: #b0b0b0;
+    --text-muted: #777;
+    --border: #2a2a4a;
+    --shadow: 0 2px 16px rgba(0,0,0,0.3);
+    --shadow-hover: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    transition: background var(--transition), color var(--transition);
+  }
+
+  .hero {
+    background: var(--gradient);
+    padding: 48px 24px 36px;
+    text-align: center;
+    position: relative;
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .hero p {
+    color: rgba(255,255,255,0.85);
+    margin-top: 8px;
+    font-size: 1rem;
+  }
+
+  .theme-toggle {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: #fff;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2rem;
+    backdrop-filter: blur(4px);
+    transition: background var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .theme-toggle:hover { background: rgba(255,255,255,0.35); }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .toolbar input[type="text"] {
+    flex: 1;
+    min-width: 180px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    transition: border var(--transition);
+  }
+
+  .toolbar input[type="text"]:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .toolbar select {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition), transform 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+  }
+  .btn-danger:hover { background: var(--danger-hover); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--bg-input); }
+
+  .btn-sm {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    backdrop-filter: blur(3px);
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 28px;
+    width: 100%;
+    max-width: 560px;
+    box-shadow: var(--shadow-hover);
+    animation: modalIn 0.25s ease;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal h2 {
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    font-weight: 700;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: border var(--transition);
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .form-group textarea {
+    min-height: 160px;
+    resize: vertical;
+    line-height: 1.6;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  /* Cards */
+  .prompt-list {
+    display: grid;
+    gap: 14px;
+  }
+
+  .prompt-card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    transition: box-shadow var(--transition), transform var(--transition);
+    border: 1px solid var(--border);
+  }
+
+  .prompt-card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    flex: 1;
+    word-break: break-word;
+  }
+
+  .card-category {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .cat-work      { background: #dbeafe; color: #1e40af; }
+  .cat-study     { background: #d1fae5; color: #065f46; }
+  .cat-creative  { background: #fce7f3; color: #9d174d; }
+  .cat-daily     { background: #fef3c7; color: #92400e; }
+  .cat-other     { background: #e5e7eb; color: #374151; }
+
+  [data-theme="dark"] .cat-work     { background: #1e3a5f; color: #93c5fd; }
+  [data-theme="dark"] .cat-study    { background: #064e3b; color: #6ee7b7; }
+  [data-theme="dark"] .cat-creative { background: #4a1942; color: #f9a8d4; }
+  [data-theme="dark"] .cat-daily    { background: #4a3000; color: #fcd34d; }
+  [data-theme="dark"] .cat-other    { background: #374151; color: #d1d5db; }
+
+  .card-body {
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 120px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .card-body.expanded {
+    max-height: none;
+  }
+
+  .card-body:not(.expanded)::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 40px;
+    background: linear-gradient(transparent, var(--bg-card));
+    pointer-events: none;
+  }
+
+  .card-toggle {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 0.85rem;
+    cursor: pointer;
+    padding: 4px 0;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+
+  .card-footer {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .card-date {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-right: auto;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-state .icon { font-size: 3rem; margin-bottom: 16px; }
+  .empty-state p { font-size: 1rem; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #333;
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    z-index: 200;
+    opacity: 0;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  [data-theme="dark"] .toast { background: #555; }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  .count {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .hero { padding: 36px 16px 28px; }
+    .hero h1 { font-size: 1.5rem; }
+    .container { padding: 16px 12px 40px; }
+    .modal { padding: 20px; }
+    .card-footer .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>My Prompt Library</h1>
+  <p>お気に入りのプロンプトを保存・整理</p>
+  <button class="theme-toggle" id="themeToggle" aria-label="テーマ切替">🌙</button>
+</div>
+
+<div class="container">
+  <div class="toolbar">
+    <input type="text" id="searchInput" placeholder="プロンプトを検索...">
+    <select id="filterCategory">
+      <option value="all">すべてのカテゴリ</option>
+      <option value="work">仕事</option>
+      <option value="study">学習</option>
+      <option value="creative">クリエイティブ</option>
+      <option value="daily">日常</option>
+      <option value="other">その他</option>
+    </select>
+    <button class="btn btn-primary" id="addBtn">+ 新規追加</button>
+  </div>
+
+  <p class="count" id="countDisplay"></p>
+  <div class="prompt-list" id="promptList"></div>
+</div>
+
+<!-- Add / Edit Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 id="modalTitle">プロンプトを追加</h2>
+    <div class="form-group">
+      <label for="inputTitle">タイトル</label>
+      <input type="text" id="inputTitle" placeholder="例: ブログ記事の構成案を作成">
+    </div>
+    <div class="form-group">
+      <label for="inputCategory">カテゴリ</label>
+      <select id="inputCategory">
+        <option value="work">仕事</option>
+        <option value="study">学習</option>
+        <option value="creative">クリエイティブ</option>
+        <option value="daily">日常</option>
+        <option value="other">その他</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="inputBody">プロンプト本文</label>
+      <textarea id="inputBody" placeholder="プロンプトの内容を入力してください..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelBtn">キャンセル</button>
+      <button class="btn btn-primary" id="saveBtn">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'myPromptLibrary';
+  const THEME_KEY = 'myPromptLibraryTheme';
+
+  const categoryLabels = {
+    work: '仕事',
+    study: '学習',
+    creative: 'クリエイティブ',
+    daily: '日常',
+    other: 'その他'
+  };
+
+  let prompts = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  let editingId = null;
+
+  const $ = id => document.getElementById(id);
+
+  // Theme
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    $('themeToggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+    localStorage.setItem(THEME_KEY, theme);
+  }
+
+  const savedTheme = localStorage.getItem(THEME_KEY) ||
+    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  applyTheme(savedTheme);
+
+  $('themeToggle').addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+  });
+
+  // Toast
+  let toastTimer;
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // Storage
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(prompts));
+  }
+
+  // Render
+  function render() {
+    const search = $('searchInput').value.toLowerCase();
+    const cat = $('filterCategory').value;
+
+    const filtered = prompts.filter(p => {
+      const matchCat = cat === 'all' || p.category === cat;
+      const matchSearch = !search ||
+        p.title.toLowerCase().includes(search) ||
+        p.body.toLowerCase().includes(search);
+      return matchCat && matchSearch;
+    });
+
+    $('countDisplay').textContent = filtered.length > 0
+      ? `${filtered.length} 件のプロンプト`
+      : '';
+
+    if (filtered.length === 0) {
+      $('promptList').innerHTML = `
+        <div class="empty-state">
+          <div class="icon">📝</div>
+          <p>${prompts.length === 0
+            ? '「+ 新規追加」からプロンプトを登録しましょう'
+            : '該当するプロンプトが見つかりません'}</p>
+        </div>`;
+      return;
+    }
+
+    $('promptList').innerHTML = filtered
+      .sort((a, b) => b.updatedAt - a.updatedAt)
+      .map(p => {
+        const date = new Date(p.updatedAt).toLocaleDateString('ja-JP', {
+          year: 'numeric', month: 'short', day: 'numeric'
+        });
+        const needsToggle = p.body.length > 200;
+        return `
+        <div class="prompt-card" data-id="${p.id}">
+          <div class="card-header">
+            <div class="card-title">${escapeHtml(p.title)}</div>
+            <span class="card-category cat-${p.category}">${categoryLabels[p.category]}</span>
+          </div>
+          <div class="card-body" id="body-${p.id}">${escapeHtml(p.body)}</div>
+          ${needsToggle ? `<button class="card-toggle" onclick="toggleExpand('${p.id}')">もっと見る</button>` : ''}
+          <div class="card-footer">
+            <span class="card-date">${date}</span>
+            <button class="btn btn-ghost btn-sm" onclick="copyPrompt('${p.id}')">📋 コピー</button>
+            <button class="btn btn-ghost btn-sm" onclick="editPrompt('${p.id}')">✏️ 編集</button>
+            <button class="btn btn-danger btn-sm" onclick="deletePrompt('${p.id}')">🗑 削除</button>
+          </div>
+        </div>`;
+      }).join('');
+  }
+
+  function escapeHtml(text) {
+    const d = document.createElement('div');
+    d.textContent = text;
+    return d.innerHTML;
+  }
+
+  // Toggle expand
+  window.toggleExpand = function(id) {
+    const body = $('body-' + id);
+    const btn = body.nextElementSibling;
+    if (body.classList.contains('expanded')) {
+      body.classList.remove('expanded');
+      btn.textContent = 'もっと見る';
+    } else {
+      body.classList.add('expanded');
+      btn.textContent = '閉じる';
+    }
+  };
+
+  // Modal
+  function openModal(prompt) {
+    editingId = prompt ? prompt.id : null;
+    $('modalTitle').textContent = prompt ? 'プロンプトを編集' : 'プロンプトを追加';
+    $('inputTitle').value = prompt ? prompt.title : '';
+    $('inputCategory').value = prompt ? prompt.category : 'work';
+    $('inputBody').value = prompt ? prompt.body : '';
+    $('modalOverlay').classList.add('active');
+    setTimeout(() => $('inputTitle').focus(), 100);
+  }
+
+  function closeModal() {
+    $('modalOverlay').classList.remove('active');
+    editingId = null;
+  }
+
+  // CRUD
+  function savePrompt() {
+    const title = $('inputTitle').value.trim();
+    const body = $('inputBody').value.trim();
+    const category = $('inputCategory').value;
+
+    if (!title) { $('inputTitle').focus(); showToast('タイトルを入力してください'); return; }
+    if (!body) { $('inputBody').focus(); showToast('プロンプト本文を入力してください'); return; }
+
+    if (editingId) {
+      const p = prompts.find(x => x.id === editingId);
+      if (p) {
+        p.title = title;
+        p.body = body;
+        p.category = category;
+        p.updatedAt = Date.now();
+      }
+      showToast('プロンプトを更新しました');
+    } else {
+      prompts.push({
+        id: crypto.randomUUID(),
+        title,
+        body,
+        category,
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      });
+      showToast('プロンプトを追加しました');
+    }
+
+    save();
+    render();
+    closeModal();
+  }
+
+  window.editPrompt = function(id) {
+    const p = prompts.find(x => x.id === id);
+    if (p) openModal(p);
+  };
+
+  window.deletePrompt = function(id) {
+    if (!confirm('このプロンプトを削除しますか？')) return;
+    prompts = prompts.filter(x => x.id !== id);
+    save();
+    render();
+    showToast('プロンプトを削除しました');
+  };
+
+  window.copyPrompt = function(id) {
+    const p = prompts.find(x => x.id === id);
+    if (!p) return;
+    navigator.clipboard.writeText(p.body).then(() => {
+      showToast('クリップボードにコピーしました');
+    }).catch(() => {
+      // Fallback
+      const ta = document.createElement('textarea');
+      ta.value = p.body;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('クリップボードにコピーしました');
+    });
+  };
+
+  // Events
+  $('addBtn').addEventListener('click', () => openModal(null));
+  $('cancelBtn').addEventListener('click', closeModal);
+  $('saveBtn').addEventListener('click', savePrompt);
+  $('searchInput').addEventListener('input', render);
+  $('filterCategory').addEventListener('change', render);
+
+  $('modalOverlay').addEventListener('click', e => {
+    if (e.target === $('modalOverlay')) closeModal();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
